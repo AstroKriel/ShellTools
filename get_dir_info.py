@@ -36,7 +36,7 @@ def file_stats(file_path: Path) -> Tuple[int, int]:
 def collect_and_stream(target_dir: Path) -> tuple[list[tuple[str, int, int]], int, int]:
   sep = ":"
   header = f"NAME {sep} NUM FILES {sep} SIZE"
-  print(f"LIVE SUMMARY UNDER: {target_dir}")
+  print("(LIVE SUMMARY)")
   print(header)
   print("-" * len(header))
   total_files = 0
@@ -66,18 +66,18 @@ def print_size_sorted_summary(
   ## prepare size-sorted rows
   sorted_rows = sorted(results, key=lambda r: r[2], reverse=True)
   ## precompute total row values
-  header_name     = "NAME"
-  header_files    = "FILES"
-  header_size     = "SIZE"
-  total_label     = "TOTAL"
+  header_name = "NAME"
+  header_files = "FILES"
+  header_size = "SIZE"
+  total_label = "TOTAL"
   total_files_str = str(total_files)
-  total_size_str  = format_bytes(total_bytes)
+  total_size_str = format_bytes(total_bytes)
   ## compute column widths for alignment
   name_width  = max([len(header_name), len(total_label)] + [len(name) for name, _, _ in sorted_rows], default=4)
   files_width = max([len(header_files), len(total_files_str)] + [len(str(count)) for _, count, _ in sorted_rows], default=4)
   size_width = max([len(header_size), len(total_size_str)] + [len(format_bytes(size)) for *_, size in sorted_rows], default=4)
   ## pretty header
-  print("SUMMARY SORTED BY DIRECTORY SIZE")
+  print("(SORTED SUMMARY)")
   print(f"{header_name.ljust(name_width)}  {header_files.ljust(files_width)}  {header_size.rjust(size_width)}")
   print(f'{"-"*name_width}  {"-"*files_width}  {"-"*size_width}')
   ## aligned rows
@@ -93,11 +93,12 @@ def main(argv: list[str] | None = None) -> int:
   target_dir = Path(argv[0]) if argv else Path(".")
   target_dir = target_dir.resolve()
   if not target_dir.exists():
-    print(f"dir-info: path not found: {target_dir}", file=sys.stderr)
+    print(f"Error: directory does not exist: {target_dir}", file=sys.stderr)
     return 2
   ## enable line-buffered stdout so prints appear immediately
   if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(line_buffering=True)
+  print("Looking under:", target_dir)
   ## live pass to collect results
   print(" ")
   results, total_files, total_bytes = collect_and_stream(target_dir)
