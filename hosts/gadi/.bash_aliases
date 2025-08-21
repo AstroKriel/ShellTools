@@ -8,9 +8,13 @@ alias lsl='ls -lhF --color=auto'
 alias lst='ls -lt --color=auto'
 alias lsa='ls -alhF --color=auto'
 
-## check expiry reports
-alias get_files_quarantined="nci-file-expiry list-quarantined > files_quarantined.txt"
-alias get_files_warned="nci-file-expiry list-warnings > files_warned.txt"
+## check expiry report
+get_nci_expiry_report() {
+  nci-file-expiry list-quarantined > "$HOME/nci_quarantined_files.txt"
+  echo "Wrote $HOME/nci_quarantined_files.txt"
+  nci-file-expiry list-warnings > "$HOME/nci_warned_files.txt"
+  echo "Wrote $HOME/nci_warned_files.txt"
+}
 
 ## create interactive jobs
 function createIntJob() {

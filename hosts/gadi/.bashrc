@@ -6,11 +6,11 @@ fi
 ## give group access
 umask 027
 
+## reload bash config
+alias reload_bash="source $HOME/.bashrc && echo 'Reloaded: ~/.bashrc'"
+
 ## move julia depot to gdata
 export JULIA_DEPOT_PATH="/g/data1b/jh2/$USER/.julia"
-
-## reload
-alias reload_bash="source $HOME/.bashrc && echo 'Reloaded: ~/.bashrc'"
 
 ## helper function
 append_to_path() {
