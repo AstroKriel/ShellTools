@@ -6,7 +6,7 @@ from pathlib import Path
 ## GLOBAL PARAMETERS
 ## ###############################################################
 
-DRY_RUN       = True
+DRY_RUN = True
 BE_AGGRESSIVE = False
 
 SAFE_ROOTS = [
@@ -78,25 +78,25 @@ def verify_file(path: Path) -> None:
 
 def decide_action(path: Path) -> str:
   path_str = str(path)
-  if any(s in path_str for s in DELETE_IF):
+  if any(file_pattern in path_str for file_pattern in DELETE_IF):
     return "delete"
-  if any(s in path_str for s in VERIFY_IF):
+  if any(file_pattern in path_str for file_pattern in VERIFY_IF):
     return "verify"
   if BE_AGGRESSIVE:
     return "delete"
   return "nothing"
 
-def process_report(path: Path) -> None:
-  print(f"\nProcessing {path}")
-  if not path.exists():
+def process_report(report_path: Path) -> None:
+  print(f"\nProcessing {report_path}")
+  if not report_path.exists():
     print("  (missing)"); return
-  with path.open() as fp:
-    for i, line in enumerate(fp, 1):
-      if i == 1 or line.strip().startswith("EXPIRES AT"):
+  with report_path.open() as fp:
+    for entry_index, entry in enumerate(fp, 1):
+      if entry_index == 1 or entry.strip().startswith("EXPIRES AT"):
         continue
-      if "/" not in line:
+      if "/" not in entry:
         continue
-      file_path = Path(line.strip().split()[-1])
+      file_path = Path(entry.strip().split()[-1])
       action = decide_action(file_path)
       if action == "delete":
         delete_file(file_path)
