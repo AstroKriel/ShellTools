@@ -6,7 +6,7 @@ from pathlib import Path
 ## GLOBAL PARAMETERS
 ## ###############################################################
 
-DRY_RUN = True
+DRY_RUN = False
 BE_AGGRESSIVE = False
 
 SAFE_ROOTS = [
@@ -21,7 +21,7 @@ REPORT_PATHS = [
 ]
 
 DELETE_IF = [
-  ".sh", ".out", ".o1", ".lock", "_backup", ".png", ".pdf",
+  ".sh", ".out", ".o1", ".lock", "_backup", ".png", ".pdf", ".tmp",
 ]
 
 VERIFY_IF = [
