@@ -16,21 +16,53 @@ get_nci_expiry_report() {
   echo "Wrote $HOME/nci_warned_files.txt"
 }
 
-## create interactive jobs
-function createIntJob() {
-  local group_name="$1"
-  local num_cpus="$2"
-  local queue_name="${3:-express}"
-  local mem=$((4 * $2))
-  qsub -I -P "$group_name" -l wd -q "$queue_name" -l walltime=05:00:00,ncpus="$num_cpus",mem="${mem}GB"
+## create interactive CPU jobs
+function create_int_job_cpu() {
+  local project="$1"
+  local ncpus="$2"
+  local queue="${3:-express}"
+  local walltime="${4:-05:00:00}"
+  if [[ -z "$project" || -z "$ncpus" ]]; then
+    echo "Usage: create_int_job_cpu <project> <ncpus> [queue] [walltime]"
+    return 2
+  fi
+  echo "Requesting: project=${project} queue=${queue} ncpus=${ncpus} walltime=${walltime}"
+  qsub -I -P "${project}" -q "${queue}" -l wd -l walltime="${walltime}",ncpus="${ncpus}"
 }
-alias create_int_job_48cpus_jh2="createIntJob jh2 48"
-alias create_int_job_8cpus_jh2="createIntJob jh2 8"
-alias create_int_job_8cpus_mk27="createIntJob mk27 8 rsaa"
-alias create_int_job_48cpus_mk27="createIntJob mk27 48 rsaa"
+alias create_int_job_48cpus_jh2="create_int_job_cpu jh2 48"
+alias create_int_job_8cpus_jh2="create_int_job_cpu jh2 8"
+alias create_int_job_8cpus_mk27="create_int_job_cpu mk27 8 rsaa"
+alias create_int_job_48cpus_mk27="create_int_job_cpu mk27 48 rsaa"
+
+## create interactive GPU jobs
+function create_int_job_gpu() {
+  local project="$1"
+  local ngpus="$2"
+  local queue="${3:-gpursaa}"
+  local walltime="${4:-05:00:00}"
+  local cpu_per_gpu="${5:-}"
+  if [[ -z "$cpu_per_gpu" && "$queue" == "gpursaa" ]]; then
+    ## if not provided and a queue default is available
+    cpu_per_gpu=14
+  fi
+  if [[ -z "$project" || -z "$ngpus" ]]; then
+    echo "Usage: create_int_job_gpu <project> <ngpus> [queue] [walltime] [cpu_per_gpu]"
+    return 2
+  fi
+  if [[ -z "$cpu_per_gpu" ]]; then
+    echo "Error: cpu_per_gpu was not provided and no default is known for queue '$queue'."
+    echo "Either pass [cpu_per_gpu] explicitly or use a queue with a known CPU:GPU ratio (e.g., gpursaa)."
+    return 2
+  fi
+  local ncpus=$(( ngpus * cpu_per_gpu ))
+  echo "Requesting: project=${project} queue=${queue} ngpus=${ngpus} ncpus=${ncpus} walltime=${walltime} (cpu_per_gpu=${cpu_per_gpu})"
+  qsub -I -P "${project}" -q "${queue}" -l wd -l walltime="${walltime}",ngpus="${ngpus}",ncpus="${ncpus}"
+}
+alias create_int_job_1gpu_dg97="create_int_job_gpu dg97 1 gpursaa"
+alias create_int_job_4gpu_dg97="create_int_job_gpu dg97 4 gpursaa"
 
 ## check project quotas
-function getGroupInfo() {
+function get_group_info() {
   local group_to_check="$1"
   nci-files-report -f scratch --project "$group_to_check"
   echo -e "\n"
@@ -38,9 +70,9 @@ function getGroupInfo() {
   echo -e "\n"
   nci_account -v -P "$group_to_check"
 }
-alias get_group_info_jh2="getGroupInfo jh2"
-alias get_group_info_ek9="getGroupInfo ek9"
-alias get_group_info_mk27="getGroupInfo mk27"
+alias get_group_info_jh2="get_group_info jh2"
+alias get_group_info_ek9="get_group_info ek9"
+alias get_group_info_mk27="get_group_info mk27"
 
 ## queue inspection
 qs() { qstat | grep -e "$USER"; }      # quick job listing
