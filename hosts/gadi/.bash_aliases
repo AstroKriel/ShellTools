@@ -20,16 +20,13 @@ get_nci_expiry_report() {
 # usage: create_int_job_cpu --project <PROJECT> --ncpus <N>
 #        [--queue Q]                 # e.g. express, normal, rsaa
 #        [--walltime HH:MM:SS]       # e.g. 02:00:00
-#        [--mem-per-cpu-gb M]        # auto: total mem = N × M
-#        [--mem-gb T]                # explicit total host mem (overrides)
-#        [--extra-storage path 1]    # e.g. scratch/other_project
-#        [--extra-storage path 2]    # e.g. gdata/other_project
+#        [--mem-gb T]                # explicit total host mem
+#        [--extra-storage PATH]...   # e.g. scratch/other_project
 function create_int_job_cpu() {
   local project=""
   local ncpus=""
   local queue="express"
   local walltime="05:00:00"
-  local mem_per_cpu_gb=""
   local total_mem_gb=""
   local -a extra_storages=()
   while [[ $# -gt 0 ]]; do
@@ -38,22 +35,28 @@ function create_int_job_cpu() {
       -n|--ncpus)          ncpus="$2"; shift 2 ;;
       -q|--queue)          queue="$2"; shift 2 ;;
       -w|--walltime)       walltime="$2"; shift 2 ;;
-      -M|--mem-per-cpu-gb) mem_per_cpu_gb="$2"; shift 2 ;;
       -m|--mem-gb)         total_mem_gb="$2"; shift 2 ;;
       -S|--extra-storage)  extra_storages+=("$2"); shift 2 ;;
-      --)                  shift; break ;;
-      -*)                  echo "Unknown option: $1" >&2; return 2 ;;
-      *)                   echo "Unexpected positional arg: $1" >&2; return 2 ;;
+      -h|--help)
+        echo "Usage: create_int_job_cpu \\"
+        echo "  --project <PROJECT>         Project code (required)"
+        echo "  --ncpus <N>                 Number of CPUs (required)"
+        echo "  [--queue Q]                 Queue name (default: express)"
+        echo "  [--walltime HH:MM:SS]       Walltime (default: 05:00:00)"
+        echo "  [--mem-gb T]                Total memory in GB"
+        echo "  [--extra-storage PATH]...   Additional storage (e.g. scratch/other_project)"
+        return 0 ;;
+      --) shift; break ;;
+      -*) echo "Unknown option: $1" >&2; return 2 ;;
+      *)  echo "Unexpected positional arg: $1" >&2; return 2 ;;
     esac
   done
   if [[ -z "$project" || -z "$ncpus" ]]; then
-    echo "Usage: create_int_job_cpu --project <PROJECT> --ncpus <N> [--queue Q] [--walltime HH:MM:SS] [--mem-per-cpu-gb M] [--mem-gb T] [--extra-storage path]..."
+    create_int_job_cpu --help
     return 2
   fi
-  if ! [[ "$ncpus" =~ ^[0-9]+$ ]]; then echo "Error: --ncpus must be an integer" >&2; return 2; fi
-  if [[ -n "$mem_per_cpu_gb" && ! "$mem_per_cpu_gb" =~ ^[0-9]+$ ]]; then echo "Error: --mem-per-cpu-gb must be an integer" >&2; return 2; fi
-  if [[ -n "$total_mem_gb" && ! "$total_mem_gb" =~ ^[0-9]+$ ]]; then echo "Error: --mem-gb must be an integer" >&2; return 2; fi
-  if [[ -z "$total_mem_gb" && -n "$mem_per_cpu_gb" ]]; then total_mem_gb=$(( ncpus * mem_per_cpu_gb )); fi
+  if ! [[ "$ncpus" =~ ^[0-9]+$ ]]; then echo "Error: --ncpus must be integer" >&2; return 2; fi
+  if [[ -n "$total_mem_gb" && ! "$total_mem_gb" =~ ^[0-9]+$ ]]; then echo "Error: --mem-gb must be integer" >&2; return 2; fi
   local storage="scratch/${project}+gdata/${project}"
   for extra_storage in "${extra_storages[@]}"; do
     if [[ "$extra_storage" =~ ^(scratch|gdata)/[^/]+$ ]]; then
@@ -68,8 +71,7 @@ function create_int_job_cpu() {
   echo "> project=${project}"
   echo "> queue=${queue}"
   echo "> ncpus=${ncpus}"
-  [[ -n "$mem_per_cpu_gb" ]] && echo "> mem_per_cpu_gb=${mem_per_cpu_gb}"
-  [[ -n "$total_mem_gb"    ]] && echo "> mem=${total_mem_gb}GB"
+  [[ -n "$total_mem_gb" ]] && echo "> mem=${total_mem_gb}GB"
   echo "> walltime=${walltime}"
   echo "> storage=${storage}"
   echo "> -l ${resource_list}"
@@ -80,22 +82,20 @@ function create_int_job_48cpus_jh2()  { create_int_job_cpu --project jh2 --ncpus
 function create_int_job_8cpus_rsaa()  { create_int_job_cpu --project mk27 --ncpus 8 --queue rsaa "$@"; }
 function create_int_job_48cpus_rsaa() { create_int_job_cpu --project mk27 --ncpus 48 --queue rsaa "$@"; }
 
+
 ## create interactive GPU jobs
 # usage: create_int_job_gpu --project <PROJECT> --ngpus <N>
 #        [--queue Q]                 # e.g. gpursaa, gpuvolta
 #        [--walltime HH:MM:SS]       # e.g. 03:00:00
 #        [--cpu-per-gpu N]           # CPUs allocated per GPU (default 14 for gpursaa)
-#        [--mem-per-gpu-gb M]        # auto: total mem = N × M
-#        [--mem-gb T]                # explicit total host mem (overrides)
-#        [--extra-storage path 1]    # e.g. scratch/other_project
-#        [--extra-storage path 2]    # e.g. gdata/other_project
+#        [--mem-gb T]                # explicit total host mem
+#        [--extra-storage PATH]...   # e.g. scratch/other_project
 function create_int_job_gpu() {
   local project_name=""
   local num_gpus=""
   local queue_name="gpursaa"
   local walltime_hms="05:00:00"
   local cpu_per_gpu=""
-  local mem_per_gpu_gb=""
   local total_mem_gb=""
   local -a extra_storages=()
   while [[ $# -gt 0 ]]; do
@@ -105,21 +105,29 @@ function create_int_job_gpu() {
       -q|--queue)          queue_name="$2"; shift 2 ;;
       -w|--walltime)       walltime_hms="$2"; shift 2 ;;
       -c|--cpu-per-gpu)    cpu_per_gpu="$2"; shift 2 ;;
-      -M|--mem-per-gpu-gb) mem_per_gpu_gb="$2"; shift 2 ;;
       -m|--mem-gb)         total_mem_gb="$2"; shift 2 ;;
       -S|--extra-storage)  extra_storages+=("$2"); shift 2 ;;
-      --)                  shift; break ;;
-      -*)                  echo "Unknown option: $1" >&2; return 2 ;;
-      *)                   echo "Unexpected positional arg: $1" >&2; return 2 ;;
+      -h|--help)
+        echo "Usage: create_int_job_gpu \\"
+        echo "  --project <PROJECT>         Project code (required)"
+        echo "  --ngpus <N>                 Number of GPUs (required)"
+        echo "  [--queue Q]                 Queue name (default: gpursaa)"
+        echo "  [--walltime HH:MM:SS]       Walltime (default: 05:00:00)"
+        echo "  [--cpu-per-gpu N]           CPUs per GPU (default: 14 for gpursaa)"
+        echo "  [--mem-gb T]                Total host memory in GB"
+        echo "  [--extra-storage PATH]...   Additional storage (e.g. gdata/jh2)"
+        return 0 ;;
+      --) shift; break ;;
+      -*) echo "Unknown option: $1" >&2; return 2 ;;
+      *)  echo "Unexpected positional arg: $1" >&2; return 2 ;;
     esac
   done
   if [[ -z "$project_name" || -z "$num_gpus" ]]; then
-    echo "Usage: create_int_job_gpu --project <PROJECT> --ngpus <N> [--queue Q] [--walltime HH:MM:SS] [--cpu-per-gpu N] [--mem-per-gpu-gb M] [--mem-gb T] [--extra-storage path]..."
+    create_int_job_gpu --help
     return 2
   fi
   if ! [[ "$num_gpus" =~ ^[0-9]+$ ]]; then echo "Error: --ngpus must be integer" >&2; return 2; fi
   if [[ -n "$cpu_per_gpu" && ! "$cpu_per_gpu" =~ ^[0-9]+$ ]]; then echo "Error: --cpu-per-gpu must be integer" >&2; return 2; fi
-  if [[ -n "$mem_per_gpu_gb" && ! "$mem_per_gpu_gb" =~ ^[0-9]+$ ]]; then echo "Error: --mem-per-gpu-gb must be integer" >&2; return 2; fi
   if [[ -n "$total_mem_gb" && ! "$total_mem_gb" =~ ^[0-9]+$ ]]; then echo "Error: --mem-gb must be integer" >&2; return 2; fi
   if [[ -z "$cpu_per_gpu" && "$queue_name" == "gpursaa" ]]; then
     cpu_per_gpu=14
@@ -129,15 +137,12 @@ function create_int_job_gpu() {
     return 2
   fi
   local num_cpus=$(( num_gpus * cpu_per_gpu ))
-  if [[ -z "$total_mem_gb" && -n "$mem_per_gpu_gb" ]]; then
-    total_mem_gb=$(( num_gpus * mem_per_gpu_gb ))
-  fi
   local storage_str="scratch/${project_name}+gdata/${project_name}"
   for storage_path in "${extra_storages[@]}"; do
     if [[ "$storage_path" =~ ^(scratch|gdata)/[^/]+$ ]]; then
       storage_str+="+${storage_path}"
     else
-      echo "Warning: ignoring invalid --extra-storage '${storage_path}' (expected scratch/PROJ or gdata/PROJ)" >&2
+      echo "Warning: ignoring invalid --extra-storage '${storage_path}'" >&2
     fi
   done
   local resource_list="walltime=${walltime_hms},ngpus=${num_gpus},ncpus=${num_cpus},storage=${storage_str}"
@@ -149,6 +154,7 @@ function create_int_job_gpu() {
   echo "> ncpus=${num_cpus} cpu_per_gpu=${cpu_per_gpu}${total_mem_gb:+ mem=${total_mem_gb}GB}"
   echo "> walltime=${walltime_hms}"
   echo "> storage=${storage_str}"
+  echo "> -l ${resource_list}"
   qsub -I -P "${project_name}" -q "${queue_name}" -l wd -l "${resource_list}"
 }
 function create_int_job_1gpu_rsaa() { create_int_job_gpu --project dg97 --ngpus 1 --queue gpursaa --extra-storage scratch/jh2 --extra-storage gdata/jh2 "$@"; }
