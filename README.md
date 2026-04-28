@@ -1,1 +1,1 @@
-# ratatosk (Ratatoskr; the Squirrel of Yggdrasil)
+# ShellTools (Ratatoskr; squirrel carrying insults up/down the World Tree)
