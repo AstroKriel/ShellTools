@@ -1,0 +1,3 @@
+[submodule "githelpers"]
+	path = githelpers
+	url = git@github.com:AstroKriel/GitHelpers.git
