@@ -14,7 +14,7 @@ if [[ ! -f "$SCRIPT_DIR/scheduler/$PROFILE.sh" ]]; then
     exit 1
 fi
 
-(cd "$SCRIPT_DIR/githelpers" && uv sync --quiet)
+(cd "$SCRIPT_DIR/git_helpers" && uv sync --quiet)
 
 for file in common/aliases.sh common/git.sh "scheduler/$PROFILE.sh"; do
     line="source $SCRIPT_DIR/$file"
