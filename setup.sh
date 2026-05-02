@@ -1,16 +1,27 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+##
+## === STATE
+##
+
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 DOTFILES_DIR="$SCRIPT_DIR/dotfiles"
 LOCAL_SHELL_FILE="$HOME/.shell_local"
+
+## Ratatoskr owns only the lines between these markers in `~/.shell_local`.
 MODULE_START_STRING="## ratatoskr modules start"
 MODULE_END_STRING="## ratatoskr modules end"
+
 SCHEDULER_PROFILE=""
 MODULES_TO_REMOVE=()
 MODULES_TO_ADD=()
 SAVED_MODULES=()
 LIST_MODULES=false
+
+##
+## === ARGUMENTS
+##
 
 usage() {
     echo "usage: ./setup.sh <pbs|slurm> [--unload-module <module-name> ...] [--load-module <module-name> ...] [--list-modules]"
@@ -66,6 +77,10 @@ DOTFILES_PROFILE=""
 if [[ -n "$SCHEDULER_PROFILE" ]]; then
     DOTFILES_PROFILE="remote-$SCHEDULER_PROFILE.toml"
 fi
+
+##
+## === HELPERS
+##
 
 check_login_shell() {
     local login_shell="${SHELL:-}"
@@ -147,11 +162,14 @@ print_saved_modules() {
 update_saved_modules() {
     local module_name
     local updated_modules=()
+
     for module_name in "${MODULES_TO_REMOVE[@]}"; do
         if ! contains_module "$module_name" "${SAVED_MODULES[@]}"; then
             echo "module '$module_name' is not in the saved load list; nothing removed."
         fi
     done
+
+    ## keep saved modules unless the user asked to stop loading them.
     for module_name in "${SAVED_MODULES[@]}"; do
         if ! contains_module "$module_name" "${MODULES_TO_REMOVE[@]}"; then
             updated_modules+=("$module_name")
@@ -192,6 +210,10 @@ write_module_block() {
     } >> "$LOCAL_SHELL_FILE"
 }
 
+##
+## === PROGRAM MAIN
+##
+
 if [[ "$LIST_MODULES" == true ]]; then
     if [[ -z "$SCHEDULER_PROFILE" ]]; then
         print_saved_modules
@@ -214,9 +236,7 @@ apply_requested_modules
 
 write_module_block
 
-for file in shell/git.sh; do
-    append_shell_line "source $SCRIPT_DIR/$file"
-done
+append_shell_line "source $SCRIPT_DIR/shell/git.sh"
 
 check_login_shell
 
