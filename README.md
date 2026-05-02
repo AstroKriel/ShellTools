@@ -37,6 +37,10 @@ Run the setup script and pass the relevant scheduler:
 source ~/.bashrc
 ```
 
+---
+
+## Usage
+
 If a system provides required tools through environment modules, pass each module with `--load-module`. Use `--unload-module` to remove a module from the saved load list:
 
 ```bash
