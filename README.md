@@ -91,9 +91,7 @@ source ~/.bashrc
 
 ## Login Shell
 
-ShellTools expects the remote account to load `~/.bashrc` on login. It does not change the login shell, because remote clusters often manage shells centrally.
-
-If the detected login shell is not Bash, setup prints a warning. In that case, either source `~/.bashrc` manually after login or configure the remote account according to the system's shell policy.
+ShellTools expects the remote account to load `~/.bashrc` on login. It does not change the login shell, because remote clusters often manage shells centrally. If the detected login shell is not Bash, the setup prints a warning. In that case, you will need to either source `~/.bashrc` manually after login or configure the remote account according to the system's shell policy.
 
 ---
 
@@ -101,9 +99,9 @@ If the detected login shell is not Bash, setup prints a warning. In that case, e
 
 ```text
 ratatoskr/
-├── dotfiles/      # shared DotFiles setup as a submodule
-├── git_helpers/   # GitHelpers CLI as a submodule
-├── shell/         # ShellTools-specific shell glue
-├── setup.sh       # remote bootstrap entry point
-└── README.md
+├── dotfiles/     # DotFiles submodule
+├── git_helpers/  # GitHelpers submodule
+├── shell/        # ShellTools glue
+├── setup.sh      # entry point
+└── README.md     # this file
 ```
