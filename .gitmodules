@@ -1,6 +1,7 @@
 [submodule "git_helpers"]
 	path = git_helpers
 	url = git@github.com:AstroKriel/GitHelpers.git
+	branch = main
 [submodule "dotfiles"]
 	path = dotfiles
 	url = git@github.com:AstroKriel/DotFiles.git
