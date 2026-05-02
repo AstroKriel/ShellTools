@@ -75,7 +75,7 @@ Pull the latest ShellTools commit and refresh submodules:
 
 ```bash
 cd ~/ratatoskr
-git pull --recurse-submodules
+git pull
 git submodule update --init --recursive
 source ~/.bashrc
 ```
