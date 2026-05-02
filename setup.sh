@@ -39,7 +39,7 @@ check_login_shell() {
 (cd "$SCRIPT_DIR/git_helpers" && uv sync --quiet)
 
 touch "$LOCAL_SHELL_FILE"
-for file in common/git.sh; do
+for file in shell/git.sh; do
     line="source $SCRIPT_DIR/$file"
     grep -qF "$line" "$LOCAL_SHELL_FILE" || echo "$line" >> "$LOCAL_SHELL_FILE"
 done
