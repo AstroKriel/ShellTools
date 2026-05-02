@@ -1,8 +1,8 @@
 # ShellTools (Ratatoskr; squirrel carrying insults up/down the World Tree)
 
-ShellTools (known as `ratatoskr` inside the [Asgard](https://github.com/AstroKriel/Asgard) workspace), bootstraps remote HPC shell environments. It keeps remote login environments close to the main DotFiles setup, while leaving system-specific choices, like scheduler details (`pbs` or `slurm`), explicit at install time.
+ShellTools (known as `ratatoskr` inside the [Asgard](https://github.com/AstroKriel/Asgard) workspace), bootstraps remote HPC shell environments. It keeps remote login environments close to the main [DotFiles](https://github.com/AstroKriel/DotFiles) setup, while leaving system-specific choices, like scheduler details (`pbs` or `slurm`), explicit at install time.
 
-It is intentionally thin. DotFiles owns the reusable shell and `tmux` config; ShellTools only selects the remote profile and adds the local GitHelpers path.
+It is intentionally thin. DotFiles owns the reusable shell and `tmux` config; ShellTools only selects the remote profile and adds the local [GitHelpers](https://github.com/AstroKriel/GitHelpers) path.
 
 ---
 
@@ -24,7 +24,7 @@ It is intentionally thin. DotFiles owns the reusable shell and `tmux` config; Sh
 Clone the repo on the remote machine:
 
 ```bash
-git clone --recurse-submodules git@github.com:AstroKriel/ShellTools.git ~/ShellTools
+git clone --recurse-submodules git@github.com:AstroKriel/ShellTools.git
 cd ~/ShellTools
 ```
 
