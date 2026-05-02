@@ -107,15 +107,3 @@ ratatoskr/
 ├── setup.sh       # remote bootstrap entry point
 └── README.md
 ```
-
----
-
-## Design Decisions
-
-| Decision | Reason |
-|---|---|
-| Use DotFiles as a submodule | Remote systems reuse the same shell and `tmux` config as workstations |
-| Keep ShellTools thin | Scheduler choice and GitHelpers path setup are the only ShellTools-specific shell concerns |
-| Use separate `pbs` and `slurm` profiles | Scheduler aliases are mutually exclusive and should be selected explicitly |
-| Keep module changes in ShellTools | HPC module systems are remote-specific; DotFiles only configures tools once they are available |
-| Do not change the login shell | Remote clusters may restrict or centrally manage login shells |
