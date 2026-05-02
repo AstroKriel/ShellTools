@@ -15,7 +15,7 @@ It is intentionally thin. DotFiles owns the reusable shell and `tmux` config; Sh
 | Scheduler aliases | `dotfiles` | `pbs` or `slurm` helpers through HPC extras |
 | Git helpers | `git_helpers` | CLI helpers added to `PATH` from the local virtual environment |
 | Environment modules | `setup.sh` | Optional modules loaded before setup and persisted in `~/.shell_local` |
-| Local shell glue | `shell/git.sh` | ShellTools-specific path setup |
+| Local glue | `shell/git.sh` | ShellTools-specific path setup |
 
 ---
 
@@ -37,14 +37,30 @@ Run the setup script and pass the relevant scheduler:
 source ~/.bashrc
 ```
 
-If a system provides required tools through environment modules, pass each module with `--load-module`. Use `--unload-module` first when a default module conflicts with the requested module:
+If a system provides required tools through environment modules, pass each module with `--load-module`. Use `--unload-module` to remove a module from the saved load list:
 
 ```bash
 ./setup.sh <pbs|slurm> --unload-module <module-name> --load-module <module-name>
 source ~/.bashrc
 ```
 
-Requested module unloads and loads are written to a Ratatoskr-managed block in `~/.shell_local`. Running setup again replaces that block, so stale module versions are removed.
+Requested module loads are written to a Ratatoskr-managed block in `~/.shell_local`. Later `--load-module` calls add to that list, and `--unload-module` calls remove from it.
+
+Setup loads requested modules before saving them, so invalid module names stop setup. Removing a module that is not in the saved list prints a no-op message.
+
+These module entries are for shell startup sessions that source the DotFiles Bash config. Batch jobs should load their own required modules in the job script.
+
+Show the saved module load list without running setup:
+
+```bash
+./setup.sh --list-modules
+```
+
+To show the saved list after setup has applied any requested changes, add `--list-modules` to the setup command:
+
+```bash
+./setup.sh <pbs|slurm> --load-module <module-name> --list-modules
+```
 
 For example, if `tmux` is only available through a module, load that module before DotFiles config is applied:
 
