@@ -24,8 +24,8 @@ It is intentionally thin. DotFiles owns the reusable shell and `tmux` config; Sh
 Clone the repo on the remote machine:
 
 ```bash
-git clone --recurse-submodules git@github.com:AstroKriel/ShellTools.git ~/ratatoskr
-cd ~/ratatoskr
+git clone --recurse-submodules git@github.com:AstroKriel/ShellTools.git ~/ShellTools
+cd ~/ShellTools
 ```
 
 > **Note:** `--recurse-submodules` is required to pull in `dotfiles` and `git_helpers`.
@@ -48,7 +48,7 @@ If a system provides required tools through environment modules, pass each modul
 source ~/.bashrc
 ```
 
-Requested module loads are written to a Ratatoskr-managed block in `~/.shell_local`. Later `--load-module` calls add to that list, and `--unload-module` calls remove from it.
+Requested module loads are written to a ShellTools-managed block in `~/.shell_local`. Later `--load-module` calls add to that list, and `--unload-module` calls remove from it.
 
 Setup loads requested modules before saving them, so invalid module names stop setup. Removing a module that is not in the saved list prints a no-op message.
 
@@ -94,7 +94,7 @@ Profile selection:
 Pull the latest ShellTools commit and refresh submodules:
 
 ```bash
-cd ~/ratatoskr
+cd ~/ShellTools
 git pull
 git submodule update --init --recursive
 source ~/.bashrc
@@ -118,7 +118,7 @@ ShellTools expects the remote account to load `~/.bashrc` on login. It does not 
 ## File Layout
 
 ```text
-ratatoskr/
+ShellTools/
 ├── dotfiles/     # DotFiles submodule
 ├── git_helpers/  # GitHelpers submodule
 ├── shell/        # ShellTools glue

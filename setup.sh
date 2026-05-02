@@ -9,9 +9,9 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 DOTFILES_DIR="$SCRIPT_DIR/dotfiles"
 LOCAL_SHELL_FILE="$HOME/.shell_local"
 
-## Ratatoskr owns only the lines between these markers in `~/.shell_local`.
-MODULE_START_STRING="## ratatoskr modules start"
-MODULE_END_STRING="## ratatoskr modules end"
+## ShellTools only owns the lines between these markers in `~/.shell_local`.
+MODULE_START_STRING="## ShellTools modules start"
+MODULE_END_STRING="## ShellTools modules end"
 
 SCHEDULER_PROFILE=""
 MODULES_TO_REMOVE=()
