@@ -1,4 +1,4 @@
-# ShellTools (Ratatoskr; squirrel carrying insults up/down the World Tree)
+# ShellTools (`ratatoskr`; messenger of the World Tree)
 
 ShellTools (known as `ratatoskr` inside the [Asgard](https://github.com/AstroKriel/Asgard) workspace), bootstraps remote HPC shell environments. It keeps remote login environments close to the main [DotFiles](https://github.com/AstroKriel/DotFiles) setup, while leaving system-specific choices, like scheduler details (`pbs` or `slurm`), explicit at install time.
 
@@ -6,7 +6,7 @@ It is intentionally thin. DotFiles owns the reusable shell and `tmux` config; Sh
 
 ---
 
-## What It Configures
+## What it configures
 
 | Component | Source | Purpose |
 |---|---|---|
@@ -19,7 +19,7 @@ It is intentionally thin. DotFiles owns the reusable shell and `tmux` config; Sh
 
 ---
 
-## Setup
+## Getting set up
 
 Clone the repo on the remote machine:
 
@@ -39,7 +39,7 @@ source ~/.bashrc
 
 ---
 
-## Usage
+## How to use it
 
 If a system provides required tools through environment modules, pass each module with `--load-module`. Use `--unload-module` to remove a module from the saved load list:
 
@@ -89,7 +89,7 @@ Profile selection:
 
 ---
 
-## Updating
+## Keeping it up to date
 
 Pull the latest ShellTools commit and refresh submodules:
 
@@ -109,13 +109,13 @@ source ~/.bashrc
 
 ---
 
-## Login Shell
+## Login shell
 
 ShellTools expects the remote account to load `~/.bashrc` on login. It does not change the login shell, because remote clusters often manage shells centrally. If the detected login shell is not Bash, the setup prints a warning. In that case, you will need to either source `~/.bashrc` manually after login or configure the remote account according to the system's shell policy.
 
 ---
 
-## File Layout
+## Project layout
 
 ```text
 ShellTools/
@@ -125,3 +125,9 @@ ShellTools/
 ├── setup.sh      # entry point
 └── README.md     # this file
 ```
+
+---
+
+## License
+
+This project is licensed under the MIT License; see the [LICENSE](./LICENSE) file for details.
