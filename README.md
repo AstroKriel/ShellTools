@@ -1,4 +1,4 @@
-# ShellTools (`ratatoskr`; messenger of the World Tree)
+# ShellTools (`ratatoskr`; squirrel who travels between worlds)
 
 ShellTools (known as `ratatoskr` inside the [Asgard](https://github.com/AstroKriel/Asgard) workspace), bootstraps remote HPC shell environments. It keeps remote login environments close to the main [DotFiles](https://github.com/AstroKriel/DotFiles) setup, while leaving system-specific choices, like scheduler details (`pbs` or `slurm`), explicit at install time.
 
