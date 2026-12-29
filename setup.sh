@@ -228,8 +228,8 @@ apply_requested_modules
 (
     cd "$DOTFILES_DIR"
     rm -f this-system.toml
-    ln -s "profiles/$DOTFILES_PROFILE" this-system.toml
-    uv run setup_configs.py
+    ln -s "config-profiles/$DOTFILES_PROFILE" this-system.toml
+    uv run setup_routine.py
 )
 
 (cd "$SCRIPT_DIR/git_helpers" && uv sync --quiet)
