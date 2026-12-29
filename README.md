@@ -84,28 +84,23 @@ Profile selection:
 
 | Setup argument | DotFiles profile | Scheduler aliases |
 |---|---|---|
-| `pbs` | `profiles/remote-pbs.toml` | `qme`, `qwatch` |
-| `slurm` | `profiles/remote-slurm.toml` | `sme`, `swatch` |
+| `pbs` | `config-profiles/remote-pbs.toml` | `qme`, `qwatch` |
+| `slurm` | `config-profiles/remote-slurm.toml` | `sme`, `swatch` |
 
 ---
 
 ## Keeping it up to date
 
-Pull the latest ShellTools commit and refresh submodules:
+Pull the latest ShellTools commit, then run setup again:
 
 ```bash
 cd ~/ShellTools
 git pull
-git submodule update --init --recursive
-source ~/.bashrc
-```
-
-Run setup again after profile or setup script changes:
-
-```bash
 ./setup.sh <pbs|slurm>
 source ~/.bashrc
 ```
+
+> **Note:** setup refreshes the submodules itself. Refreshing them without running setup can leave `~/.bashrc` pointing at a file that has moved, because the shell config is linked into the `dotfiles` submodule.
 
 ---
 
