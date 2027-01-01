@@ -4,5 +4,5 @@
 	branch = main
 [submodule "dotfiles"]
 	path = dotfiles
-	url = git@github.com:AstroKriel/DotFiles.git
+	url = git@github.com:AstroKriel/SystemConfigs.git
 	branch = main
