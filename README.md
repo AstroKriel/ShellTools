@@ -1,8 +1,8 @@
 # ShellTools (`ratatoskr`; the squirrel who travels between worlds)
 
-ShellTools (known as `ratatoskr` inside the [Asgard](https://github.com/AstroKriel/Asgard) workspace), bootstraps remote HPC shell environments. It keeps remote login environments close to the main [DotFiles](https://github.com/AstroKriel/DotFiles) setup, while leaving system-specific choices, like scheduler details (`pbs` or `slurm`), explicit at install time.
+ShellTools (known as `ratatoskr` inside the [Asgard](https://github.com/AstroKriel/Asgard) workspace), bootstraps remote HPC shell environments. It keeps remote login environments close to the main [SystemConfigs](https://github.com/AstroKriel/SystemConfigs) setup, while leaving system-specific choices, like scheduler details (`pbs` or `slurm`), explicit at install time.
 
-It is intentionally thin. DotFiles owns the reusable shell and `tmux` config; ShellTools only selects the remote profile and adds the local [GitHelpers](https://github.com/AstroKriel/GitHelpers) path.
+It is intentionally thin. SystemConfigs owns the reusable shell and `tmux` config; ShellTools only selects the remote profile and adds the local [GitHelpers](https://github.com/AstroKriel/GitHelpers) path.
 
 ---
 
@@ -52,7 +52,7 @@ Requested module loads are written to a ShellTools-managed block in `~/.shell_lo
 
 Setup loads requested modules before saving them, so invalid module names stop setup. Removing a module that is not in the saved list prints a no-op message.
 
-These module entries are for shell startup sessions that source the DotFiles Bash config. Batch jobs should load their own required modules in the job script.
+These module entries are for shell startup sessions that source the SystemConfigs Bash config. Batch jobs should load their own required modules in the job script.
 
 Show the saved module load list without running setup:
 
@@ -66,7 +66,7 @@ To show the saved list after setup has applied any requested changes, add `--lis
 ./setup.sh <pbs|slurm> --load-module <module-name> --list-modules
 ```
 
-For example, if `tmux` is only available through a module, load that module before DotFiles config is applied:
+For example, if `tmux` is only available through a module, load that module before SystemConfigs config is applied:
 
 ```bash
 ./setup.sh <pbs|slurm> --load-module tmux
@@ -82,7 +82,7 @@ source ~/.bashrc
 
 Profile selection:
 
-| Setup argument | DotFiles profile | Scheduler aliases |
+| Setup argument | SystemConfigs profile | Scheduler aliases |
 |---|---|---|
 | `pbs` | `config-profiles/remote-pbs.toml` | `qme`, `qwatch` |
 | `slurm` | `config-profiles/remote-slurm.toml` | `sme`, `swatch` |
@@ -114,7 +114,7 @@ ShellTools expects the remote account to load `~/.bashrc` on login. It does not 
 
 ```text
 ShellTools/
-├── dotfiles/     # DotFiles submodule
+├── dotfiles/     # SystemConfigs submodule
 ├── git_helpers/  # GitHelpers submodule
 ├── shell/        # ShellTools glue
 ├── setup.sh      # entry point
