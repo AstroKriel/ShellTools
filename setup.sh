@@ -23,7 +23,6 @@ TOOL_DIRS=(
 MODULE_START_STRING="## ShellTools modules start"
 MODULE_END_STRING="## ShellTools modules end"
 
-SCHEDULER_PROFILE=""
 MODULES_TO_REMOVE=()
 MODULES_TO_ADD=()
 SAVED_MODULES=()
@@ -34,20 +33,13 @@ LIST_MODULES=false
 ##
 
 usage() {
-    echo "usage: ./setup.sh <pbs|slurm> [--unload-module <module-name> ...] [--load-module <module-name> ...] [--list-modules]"
+    echo "usage: ./setup.sh [--unload-module <module-name> ...] [--load-module <module-name> ...]"
     echo "       ./setup.sh --list-modules"
     exit 1
 }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        pbs|slurm)
-            if [[ -n "$SCHEDULER_PROFILE" ]]; then
-                usage
-            fi
-            SCHEDULER_PROFILE="$1"
-            shift
-            ;;
         --load-module)
             if [[ $# -lt 2 ]]; then
                 usage
@@ -75,11 +67,7 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-if [[ -z "$SCHEDULER_PROFILE" && "$LIST_MODULES" == false ]]; then
-    usage
-fi
-
-if [[ -z "$SCHEDULER_PROFILE" && ( ${#MODULES_TO_REMOVE[@]} -gt 0 || ${#MODULES_TO_ADD[@]} -gt 0 ) ]]; then
+if [[ "$LIST_MODULES" == true && ( ${#MODULES_TO_REMOVE[@]} -gt 0 || ${#MODULES_TO_ADD[@]} -gt 0 ) ]]; then
     usage
 fi
 
@@ -100,6 +88,14 @@ check_login_shell() {
 check_uv_is_available() {
     if ! command -v uv >/dev/null 2>&1; then
         echo "error: 'uv' not found, so nothing was changed; install it (https://docs.astral.sh/uv), or load its module with --load-module"
+        exit 1
+    fi
+}
+
+check_scheduler_is_available() {
+    ## the same two programs decide which queue aliases SystemConfigs sets.
+    if ! command -v squeue >/dev/null 2>&1 && ! command -v qstat >/dev/null 2>&1; then
+        echo "error: neither Slurm ('squeue') nor PBS ('qstat') found, so nothing was changed; run this on a login node, or load the module of the scheduler with --load-module"
         exit 1
     fi
 }
@@ -230,22 +226,22 @@ write_module_block() {
 ##
 
 if [[ "$LIST_MODULES" == true ]]; then
-    if [[ -z "$SCHEDULER_PROFILE" ]]; then
-        print_saved_modules
-        exit 0
-    fi
+    print_saved_modules
+    exit 0
 fi
 
-## before the submodules, since refreshing them without linking again can break `~/.bashrc`; a module may provide `uv`.
+## before the submodules, since refreshing them without linking again can break `~/.bashrc`; a module may provide
+## `uv` or the scheduler.
 apply_requested_modules
 check_uv_is_available
+check_scheduler_is_available
 
 (cd "$SCRIPT_DIR" && git submodule update --init)
 
 (
     cd "$SYSTEM_CONFIGS_DIR"
     rm -f this-system.toml
-    ln -s "config-profiles/remote-$SCHEDULER_PROFILE.toml" this-system.toml
+    ln -s "config-profiles/hpc.toml" this-system.toml
     uv run --no-dev system-configs apply --links-only
 )
 
@@ -259,7 +255,3 @@ write_module_block
 check_login_shell
 
 echo "done. run: source ~/.bashrc"
-
-if [[ "$LIST_MODULES" == true ]]; then
-    print_saved_modules
-fi

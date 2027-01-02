@@ -6,19 +6,19 @@ Every cluster that I work on starts with a bare shell. ShellTools, known as `rat
 
 ## Getting set up
 
-You'll need `git` and [uv](https://docs.astral.sh/uv/getting-started/installation/) on the cluster. Clone the repository, and run setup with the scheduler of the cluster:
+You'll need `git` and [uv](https://docs.astral.sh/uv/getting-started/installation/) on the cluster. Clone the repository, and run setup on a login node:
 
 ```bash
 git clone https://github.com/AstroKriel/ShellTools.git
 cd ShellTools
-./setup.sh <pbs|slurm>
+./setup.sh
 source ~/.bashrc
 ```
 
 | Setup adds | From |
 |---|---|
 | Bash and `tmux` configs | [SystemConfigs](https://github.com/AstroKriel/SystemConfigs) |
-| shortcuts for the queue: `qme` and `qwatch` for PBS, `sme` and `swatch` for Slurm | SystemConfigs |
+| shortcuts for the queue, by the scheduler that is found: `sme` and `swatch` for Slurm, `qme` and `qwatch` for PBS | SystemConfigs |
 | `git_helpers` | [GitHelpers](https://github.com/AstroKriel/GitHelpers) |
 | `file_helpers`, `program_insight`, `quokka_helpers`, `tmux_helpers`, and `vim_helpers` | [DevTools](https://github.com/AstroKriel/DevTools) |
 
@@ -34,7 +34,7 @@ A config that is already there, such as `~/.bashrc`, is kept beside the new one 
 
 ```bash
 git pull
-./setup.sh <pbs|slurm>
+./setup.sh
 source ~/.bashrc
 ```
 
@@ -42,17 +42,17 @@ Always run setup after a pull, since the configs are linked into `submodules/`, 
 
 ### Loading environment modules
 
-If the cluster provides a program through a module, such as `uv` or `tmux`, name it during setup. It is loaded for setup, and in every new shell from then on:
+If the cluster provides a program through a module, such as `uv`, `tmux`, or the scheduler, name it during setup. It is loaded for setup, and in every new shell from then on:
 
 ```bash
-./setup.sh <pbs|slurm> --load-module <module>
+./setup.sh --load-module <module>
 ```
 
 To swap it for another version, or to stop loading it:
 
 ```bash
-./setup.sh <pbs|slurm> --unload-module <module> --load-module <other-module>
-./setup.sh <pbs|slurm> --unload-module <module>
+./setup.sh --unload-module <module> --load-module <other-module>
+./setup.sh --unload-module <module>
 ```
 
 The list is kept in `~/.shell_local`; `./setup.sh --list-modules` shows it. Batch jobs should load their own modules in the job script.
@@ -75,7 +75,7 @@ ShellTools/
 └── submodules/
     ├── DevTools/  # tools for the terminal; setup installs the ones that suit a cluster
     ├── GitHelpers/  # git workflows as single commands
-    └── SystemConfigs/  # configs, and a profile for each scheduler
+    └── SystemConfigs/  # configs, and the profile that every cluster uses
 ```
 
 ---
