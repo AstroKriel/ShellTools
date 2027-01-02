@@ -10,9 +10,9 @@ SYSTEM_CONFIGS_DIR="$SCRIPT_DIR/submodules/SystemConfigs"
 DEV_TOOLS_DIR="$SCRIPT_DIR/submodules/DevTools"
 LOCAL_SHELL_FILE="$HOME/.shell_local"
 
-## the tools of DevTools worth having on a cluster; `PythonHelpers` and `FFmpegHelpers` are left out for their size,
-## over 100 MB each.
-TOOLS=(GitHelpers FileHelpers ProgramInsight QuokkaHelpers TmuxHelpers VimHelpers)
+## the tools of DevTools worth having on a cluster; `FFmpegHelpers` is left out for its size, over 100 MB.
+## `PythonHelpers` is about as large, but is needed to profile scripts.
+TOOLS=(GitHelpers FileHelpers PythonHelpers QuokkaHelpers TmuxHelpers VimHelpers)
 
 ## ShellTools only owns the lines between these markers in `~/.shell_local`.
 MODULE_START_STRING="## ShellTools modules start"
