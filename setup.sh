@@ -27,9 +27,30 @@ LIST_MODULES=false
 ## === ARGUMENTS
 ##
 
-usage() {
-    echo "usage: ./setup.sh [--unload-module <module-name> ...] [--load-module <module-name> ...]"
-    echo "       ./setup.sh --list-modules"
+print_help() {
+    cat <<'HELP'
+usage: ./setup.sh [--load-module <module> ...] [--unload-module <module> ...]
+       ./setup.sh --list-modules
+
+set up this cluster, or update it after a git pull. run it on a login node.
+
+options:
+  --load-module <module>    load an environment module for setup, and in every new shell from then on
+  --unload-module <module>  unload a module for setup, and stop loading it in new shells
+  --list-modules            list the modules that every new shell loads, without running setup
+  -h, --help                show this help
+
+the module options may be repeated and combined, for example to swap one version for another:
+  ./setup.sh --unload-module <module> --load-module <other-module>
+
+- if the cluster provides uv or the scheduler as a module, load it this way.
+- the list of modules is kept in ~/.shell_local, which every new shell reads.
+- batch jobs should load their own modules in the job script.
+HELP
+}
+
+stop_on_wrong_usage() {
+    echo "error: $1; run ./setup.sh --help for the options"
     exit 1
 }
 
@@ -37,14 +58,14 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
         --load-module)
             if [[ $# -lt 2 ]]; then
-                usage
+                stop_on_wrong_usage "'--load-module' needs the name of a module"
             fi
             MODULES_TO_ADD+=("$2")
             shift 2
             ;;
         --unload-module)
             if [[ $# -lt 2 ]]; then
-                usage
+                stop_on_wrong_usage "'--unload-module' needs the name of a module"
             fi
             MODULES_TO_REMOVE+=("$2")
             shift 2
@@ -54,16 +75,17 @@ while [[ $# -gt 0 ]]; do
             shift
             ;;
         -h|--help)
-            usage
+            print_help
+            exit 0
             ;;
         *)
-            usage
+            stop_on_wrong_usage "'$1' is not an option"
             ;;
     esac
 done
 
 if [[ "$LIST_MODULES" == true && ( ${#MODULES_TO_REMOVE[@]} -gt 0 || ${#MODULES_TO_ADD[@]} -gt 0 ) ]]; then
-    usage
+    stop_on_wrong_usage "'--list-modules' cannot be combined with the other options"
 fi
 
 ##
