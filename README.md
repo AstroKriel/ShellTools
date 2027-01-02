@@ -21,6 +21,8 @@ It is intentionally thin. SystemConfigs owns the reusable shell and `tmux` confi
 
 ## Getting set up
 
+Before you start, you'll need `git` and [uv](https://docs.astral.sh/uv/) on the remote machine. Setup stops before it changes anything when `uv` is missing; if `uv` is provided through an environment module, pass it with `--load-module`, as described below.
+
 Clone the repo on the remote machine:
 
 ```bash
@@ -35,6 +37,13 @@ Run the setup script and pass the relevant scheduler:
 ```bash
 ./setup.sh <pbs|slurm>
 source ~/.bashrc
+```
+
+Setup links the configs first, and then asks before it clones the `tmux` plugins. It installs no system packages: a program that is missing, such as `tmux`, is skipped. To see how the machine differs from its profile without changing anything:
+
+```bash
+cd ~/ShellTools/dotfiles
+uv run --no-dev system-configs check
 ```
 
 ---

@@ -92,6 +92,13 @@ check_login_shell() {
     fi
 }
 
+check_uv_is_available() {
+    if ! command -v uv >/dev/null 2>&1; then
+        echo "error: 'uv' not found, so nothing was changed; install it (https://docs.astral.sh/uv), or load its module with --load-module"
+        exit 1
+    fi
+}
+
 apply_requested_modules() {
     if [[ ${#MODULES_TO_REMOVE[@]} -eq 0 && ${#MODULES_TO_ADD[@]} -eq 0 ]]; then
         return
@@ -221,15 +228,17 @@ if [[ "$LIST_MODULES" == true ]]; then
     fi
 fi
 
-(cd "$SCRIPT_DIR" && git submodule update --init --recursive)
-
+## before the submodules, since refreshing them without linking again can break `~/.bashrc`; a module may provide `uv`.
 apply_requested_modules
+check_uv_is_available
+
+(cd "$SCRIPT_DIR" && git submodule update --init --recursive)
 
 (
     cd "$DOTFILES_DIR"
     rm -f this-system.toml
     ln -s "config-profiles/$DOTFILES_PROFILE" this-system.toml
-    uv run setup_routine.py
+    uv run --no-dev system-configs apply --links-only
 )
 
 (cd "$SCRIPT_DIR/git_helpers" && uv sync --quiet)
@@ -237,6 +246,9 @@ apply_requested_modules
 write_module_block
 
 append_shell_line "source $SCRIPT_DIR/shell/git.sh"
+
+## this asks before it clones the `tmux` plugins, so it comes last: answering no leaves the rest in place.
+(cd "$DOTFILES_DIR" && uv run --no-dev system-configs apply)
 
 check_login_shell
 
