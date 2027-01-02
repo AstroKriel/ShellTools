@@ -1,12 +1,12 @@
 # ShellTools (`ratatoskr`; the squirrel who travels between worlds)
 
-Every cluster starts with a bare shell, and setting each one up by hand leaves them all slightly different. ShellTools, known as `ratatoskr` inside [Asgard](https://github.com/AstroKriel/Asgard), gives every cluster that I work on the same shell configs and command line tools, with one command. It only brings together [SystemConfigs](https://github.com/AstroKriel/SystemConfigs), [GitHelpers](https://github.com/AstroKriel/GitHelpers), and [DevTools](https://github.com/AstroKriel/DevTools), each of which describes what it provides.
+Sets up a cluster with the shell configs and command line tools that I use on my own machines.
 
 ---
 
 ## Getting set up
 
-You'll need `git` and [uv](https://docs.astral.sh/uv/getting-started/installation/) on the cluster. Run setup on a login node:
+Setup requires `git` and [uv](https://docs.astral.sh/uv/getting-started/installation/), and expects Bash as the login shell. Run it on a login node:
 
 ```bash
 git clone https://github.com/AstroKriel/ShellTools.git
@@ -15,48 +15,26 @@ cd ShellTools
 source ~/.bashrc
 ```
 
----
+| Setup adds | From |
+|---|---|
+| shell configs | [SystemConfigs](https://github.com/AstroKriel/SystemConfigs) |
+| `git_helpers` | [GitHelpers](https://github.com/AstroKriel/GitHelpers) |
+| the command line tools that suit a cluster | [DevTools](https://github.com/AstroKriel/DevTools) |
 
-## Quick start
-
-### Updating
-
-```bash
-git pull
-./setup.sh
-source ~/.bashrc
-```
-
-> **Note:** always run setup after a pull, since this is what moves the submodules to their new versions.
-
-### Loading environment modules
-
-If the cluster provides a program through an environment module, name the module during setup, which loads it then and in every new shell:
-
-```bash
-./setup.sh --load-module <module>
-```
-
-To stop loading it, or to see every module that is loaded this way:
-
-```bash
-./setup.sh --unload-module <module>
-./setup.sh --list-modules
-```
-
-> **Note:** batch jobs should load their own modules in the job script.
+Existing configs are kept as backups.
 
 ---
 
-## Project layout
+## Available commands
 
-```text
-ShellTools/
-└── submodules/
-    ├── DevTools/  # tools for working in the terminal
-    ├── GitHelpers/  # common git workflows as single commands
-    └── SystemConfigs/  # configs for every machine that I use
+```bash
+./setup.sh                           # set up the cluster; run it again after each git pull
+./setup.sh --load-module <module>    # run setup with a module loaded, and load it in every new shell
+./setup.sh --unload-module <module>  # run setup without a module, and stop loading it in new shells
+./setup.sh --list-modules            # list the modules that every new shell loads
 ```
+
+Run `./setup.sh --help` for the details.
 
 ---
 
