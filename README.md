@@ -1,12 +1,12 @@
 # ShellTools (`ratatoskr`; the squirrel who travels between worlds)
 
-Every cluster that I work on starts with a bare shell. ShellTools, known as `ratatoskr` inside [Asgard](https://github.com/AstroKriel/Asgard), turns it into the environment of my own machines with one command. It is cloned on the cluster, and is thin on purpose: it picks the versions of my other repositories that a cluster gets, and runs their setup.
+Sets up a cluster with the shell configs and command line tools that I use on my own machines.
 
 ---
 
 ## Getting set up
 
-You'll need `git` and [uv](https://docs.astral.sh/uv/getting-started/installation/) on the cluster. Clone the repository, and run setup on a login node:
+Setup requires `git` and [uv](https://docs.astral.sh/uv/getting-started/installation/), and expects Bash as the login shell. Run it on a login node:
 
 ```bash
 git clone https://github.com/AstroKriel/ShellTools.git
@@ -17,66 +17,24 @@ source ~/.bashrc
 
 | Setup adds | From |
 |---|---|
-| Bash and `tmux` configs | [SystemConfigs](https://github.com/AstroKriel/SystemConfigs) |
-| shortcuts for the queue, by the scheduler that is found: `sme` and `swatch` for Slurm, `qme` and `qwatch` for PBS | SystemConfigs |
+| shell configs | [SystemConfigs](https://github.com/AstroKriel/SystemConfigs) |
 | `git_helpers` | [GitHelpers](https://github.com/AstroKriel/GitHelpers) |
-| `file_helpers`, `program_insight`, `quokka_helpers`, `tmux_helpers`, and `vim_helpers` | [DevTools](https://github.com/AstroKriel/DevTools) |
+| the command line tools that suit a cluster | [DevTools](https://github.com/AstroKriel/DevTools) |
 
-A config that is already there, such as `~/.bashrc`, is kept beside the new one as a backup. Setup asks before it clones the `tmux` plugins, and installs no system packages: if `tmux` is missing, its config is skipped.
-
-> **Note:** setup expects Bash as the login shell, and warns if it is another one. It does not change it, since clusters often manage this centrally.
+Existing configs are kept as backups.
 
 ---
 
-## Quick start
-
-### Updating
+## Available commands
 
 ```bash
-git pull
-./setup.sh
-source ~/.bashrc
+./setup.sh                           # set up the cluster; run it again after each git pull
+./setup.sh --load-module <module>    # run setup with a module loaded, and load it in every new shell
+./setup.sh --unload-module <module>  # run setup without a module, and stop loading it in new shells
+./setup.sh --list-modules            # list the modules that every new shell loads
 ```
 
-Always run setup after a pull, since the configs are linked into `submodules/`, where a file may have moved.
-
-### Loading environment modules
-
-If the cluster provides a program through a module, such as `uv`, `tmux`, or the scheduler, name it during setup. It is loaded for setup, and in every new shell from then on:
-
-```bash
-./setup.sh --load-module <module>
-```
-
-To swap it for another version, or to stop loading it:
-
-```bash
-./setup.sh --unload-module <module> --load-module <other-module>
-./setup.sh --unload-module <module>
-```
-
-The list is kept in `~/.shell_local`; `./setup.sh --list-modules` shows it. Batch jobs should load their own modules in the job script.
-
-### Checking a cluster
-
-This shows how the cluster differs from its profile, without changing anything:
-
-```bash
-cd submodules/SystemConfigs
-uv run --no-dev system-configs check
-```
-
----
-
-## Project layout
-
-```text
-ShellTools/
-└── submodules/
-    ├── DevTools/  # tools for the terminal; setup installs the ones that suit a cluster
-    ├── GitHelpers/  # git workflows as single commands
-    └── SystemConfigs/  # configs, and the profile that every cluster uses
-```
+Run `./setup.sh --help` for the details.
 
 ---
 
