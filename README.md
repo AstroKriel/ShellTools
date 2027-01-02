@@ -18,7 +18,6 @@ source ~/.bashrc
 | Setup adds | From |
 |---|---|
 | shell configs | [SystemConfigs](https://github.com/AstroKriel/SystemConfigs) |
-| `git_helpers` | [GitHelpers](https://github.com/AstroKriel/GitHelpers) |
 | the command line tools that suit a cluster | [DevTools](https://github.com/AstroKriel/DevTools) |
 
 Existing configs are kept as backups.
