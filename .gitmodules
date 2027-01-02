@@ -1,8 +1,9 @@
-[submodule "git_helpers"]
-	path = git_helpers
-	url = git@github.com:AstroKriel/GitHelpers.git
-	branch = main
-[submodule "dotfiles"]
-	path = dotfiles
-	url = git@github.com:AstroKriel/SystemConfigs.git
-	branch = main
+[submodule "submodules/SystemConfigs"]
+	path = submodules/SystemConfigs
+	url = ../SystemConfigs.git
+[submodule "submodules/GitHelpers"]
+	path = submodules/GitHelpers
+	url = ../GitHelpers.git
+[submodule "submodules/DevTools"]
+	path = submodules/DevTools
+	url = ../DevTools.git

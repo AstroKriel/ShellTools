@@ -6,8 +6,18 @@ set -euo pipefail
 ##
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-DOTFILES_DIR="$SCRIPT_DIR/dotfiles"
+SYSTEM_CONFIGS_DIR="$SCRIPT_DIR/submodules/SystemConfigs"
 LOCAL_SHELL_FILE="$HOME/.shell_local"
+
+## the tools worth having on a cluster; `PythonHelpers` and `FFmpegHelpers` are left out for their size, over 100 MB each.
+TOOL_DIRS=(
+    "$SCRIPT_DIR/submodules/GitHelpers"
+    "$SCRIPT_DIR/submodules/DevTools/built-in/FileHelpers"
+    "$SCRIPT_DIR/submodules/DevTools/built-in/ProgramInsight"
+    "$SCRIPT_DIR/submodules/DevTools/built-in/QuokkaHelpers"
+    "$SCRIPT_DIR/submodules/DevTools/built-in/TmuxHelpers"
+    "$SCRIPT_DIR/submodules/DevTools/built-in/VimHelpers"
+)
 
 ## ShellTools only owns the lines between these markers in `~/.shell_local`.
 MODULE_START_STRING="## ShellTools modules start"
@@ -73,11 +83,6 @@ if [[ -z "$SCHEDULER_PROFILE" && ( ${#MODULES_TO_REMOVE[@]} -gt 0 || ${#MODULES_
     usage
 fi
 
-DOTFILES_PROFILE=""
-if [[ -n "$SCHEDULER_PROFILE" ]]; then
-    DOTFILES_PROFILE="remote-$SCHEDULER_PROFILE.toml"
-fi
-
 ##
 ## === HELPERS
 ##
@@ -118,10 +123,13 @@ apply_requested_modules() {
     done
 }
 
-append_shell_line() {
-    local line="$1"
-    touch "$LOCAL_SHELL_FILE"
-    grep -qF "$line" "$LOCAL_SHELL_FILE" || echo "$line" >> "$LOCAL_SHELL_FILE"
+install_tools() {
+    local tool_dir
+    for tool_dir in "${TOOL_DIRS[@]}"; do
+        echo "installing $(basename "$tool_dir")"
+        ## `--reinstall`: the version of a tool does not change with every edit, so `uv` would keep the old build.
+        uv tool install --quiet --reinstall "$tool_dir"
+    done
 }
 
 contains_module() {
@@ -232,23 +240,21 @@ fi
 apply_requested_modules
 check_uv_is_available
 
-(cd "$SCRIPT_DIR" && git submodule update --init --recursive)
+(cd "$SCRIPT_DIR" && git submodule update --init)
 
 (
-    cd "$DOTFILES_DIR"
+    cd "$SYSTEM_CONFIGS_DIR"
     rm -f this-system.toml
-    ln -s "config-profiles/$DOTFILES_PROFILE" this-system.toml
+    ln -s "config-profiles/remote-$SCHEDULER_PROFILE.toml" this-system.toml
     uv run --no-dev system-configs apply --links-only
 )
 
-(cd "$SCRIPT_DIR/git_helpers" && uv sync --quiet)
+install_tools
 
 write_module_block
 
-append_shell_line "source $SCRIPT_DIR/shell/git.sh"
-
 ## this asks before it clones the `tmux` plugins, so it comes last: answering no leaves the rest in place.
-(cd "$DOTFILES_DIR" && uv run --no-dev system-configs apply)
+(cd "$SYSTEM_CONFIGS_DIR" && uv run --no-dev system-configs apply)
 
 check_login_shell
 

@@ -1,121 +1,70 @@
 # ShellTools (`ratatoskr`; the squirrel who travels between worlds)
 
-ShellTools (known as `ratatoskr` inside the [Asgard](https://github.com/AstroKriel/Asgard) workspace), bootstraps remote HPC shell environments. It keeps remote login environments close to the main [SystemConfigs](https://github.com/AstroKriel/SystemConfigs) setup, while leaving system-specific choices, like scheduler details (`pbs` or `slurm`), explicit at install time.
-
-It is intentionally thin. SystemConfigs owns the reusable shell and `tmux` config; ShellTools only selects the remote profile and adds the local [GitHelpers](https://github.com/AstroKriel/GitHelpers) path.
-
----
-
-## What it configures
-
-| Component | Source | Purpose |
-|---|---|---|
-| Bash config | `dotfiles` | Shared shell aliases, prompt, paths, and shell options |
-| `tmux` config | `dotfiles` | Shared terminal multiplexer config |
-| Scheduler aliases | `dotfiles` | `pbs` or `slurm` helpers through HPC extras |
-| Git helpers | `git_helpers` | CLI helpers added to `PATH` from the local virtual environment |
-| Environment modules | `setup.sh` | Optional modules loaded before setup and persisted in `~/.shell_local` |
-| Local glue | `shell/git.sh` | ShellTools-specific path setup |
+Every cluster that I work on starts with a bare shell. ShellTools, known as `ratatoskr` inside [Asgard](https://github.com/AstroKriel/Asgard), turns it into the environment of my own machines with one command. It is cloned on the cluster, and is thin on purpose: it picks the versions of my other repositories that a cluster gets, and runs their setup.
 
 ---
 
 ## Getting set up
 
-Before you start, you'll need `git` and [uv](https://docs.astral.sh/uv/) on the remote machine. Setup stops before it changes anything when `uv` is missing; if `uv` is provided through an environment module, pass it with `--load-module`, as described below.
-
-Clone the repo on the remote machine:
+You'll need `git` and [uv](https://docs.astral.sh/uv/getting-started/installation/) on the cluster. Clone the repository, and run setup with the scheduler of the cluster:
 
 ```bash
-git clone --recurse-submodules git@github.com:AstroKriel/ShellTools.git
-cd ~/ShellTools
-```
-
-> **Note:** `--recurse-submodules` is required to pull in `dotfiles` and `git_helpers`.
-
-Run the setup script and pass the relevant scheduler:
-
-```bash
+git clone https://github.com/AstroKriel/ShellTools.git
+cd ShellTools
 ./setup.sh <pbs|slurm>
 source ~/.bashrc
 ```
 
-Setup links the configs first, and then asks before it clones the `tmux` plugins. It installs no system packages: a program that is missing, such as `tmux`, is skipped. To see how the machine differs from its profile without changing anything:
+| Setup adds | From |
+|---|---|
+| Bash and `tmux` configs | [SystemConfigs](https://github.com/AstroKriel/SystemConfigs) |
+| shortcuts for the queue: `qme` and `qwatch` for PBS, `sme` and `swatch` for Slurm | SystemConfigs |
+| `git_helpers` | [GitHelpers](https://github.com/AstroKriel/GitHelpers) |
+| `file_helpers`, `program_insight`, `quokka_helpers`, `tmux_helpers`, and `vim_helpers` | [DevTools](https://github.com/AstroKriel/DevTools) |
 
-```bash
-cd ~/ShellTools/dotfiles
-uv run --no-dev system-configs check
-```
+A config that is already there, such as `~/.bashrc`, is kept beside the new one as a backup. Setup asks before it clones the `tmux` plugins, and installs no system packages: if `tmux` is missing, its config is skipped.
 
----
-
-## How to use it
-
-If a system provides required tools through environment modules, pass each module with `--load-module`. Use `--unload-module` to remove a module from the saved load list:
-
-```bash
-./setup.sh <pbs|slurm> --unload-module <module-name> --load-module <module-name>
-source ~/.bashrc
-```
-
-Requested module loads are written to a ShellTools-managed block in `~/.shell_local`. Later `--load-module` calls add to that list, and `--unload-module` calls remove from it.
-
-Setup loads requested modules before saving them, so invalid module names stop setup. Removing a module that is not in the saved list prints a no-op message.
-
-These module entries are for shell startup sessions that source the SystemConfigs Bash config. Batch jobs should load their own required modules in the job script.
-
-Show the saved module load list without running setup:
-
-```bash
-./setup.sh --list-modules
-```
-
-To show the saved list after setup has applied any requested changes, add `--list-modules` to the setup command:
-
-```bash
-./setup.sh <pbs|slurm> --load-module <module-name> --list-modules
-```
-
-For example, if `tmux` is only available through a module, load that module before SystemConfigs config is applied:
-
-```bash
-./setup.sh <pbs|slurm> --load-module tmux
-source ~/.bashrc
-```
-
-If the system starts with a conflicting module loaded, unload it first:
-
-```bash
-./setup.sh <pbs|slurm> --unload-module tmux/3.2 --load-module tmux/3.4
-source ~/.bashrc
-```
-
-Profile selection:
-
-| Setup argument | SystemConfigs profile | Scheduler aliases |
-|---|---|---|
-| `pbs` | `config-profiles/remote-pbs.toml` | `qme`, `qwatch` |
-| `slurm` | `config-profiles/remote-slurm.toml` | `sme`, `swatch` |
+> **Note:** setup expects Bash as the login shell, and warns if it is another one. It does not change it, since clusters often manage this centrally.
 
 ---
 
-## Keeping it up to date
+## Quick start
 
-Pull the latest ShellTools commit, then run setup again:
+### Updating
 
 ```bash
-cd ~/ShellTools
 git pull
 ./setup.sh <pbs|slurm>
 source ~/.bashrc
 ```
 
-> **Note:** setup refreshes the submodules itself. Refreshing them without running setup can leave `~/.bashrc` pointing at a file that has moved, because the shell config is linked into the `dotfiles` submodule.
+Always run setup after a pull, since the configs are linked into `submodules/`, where a file may have moved.
 
----
+### Loading environment modules
 
-## Login shell
+If the cluster provides a program through a module, such as `uv` or `tmux`, name it during setup. It is loaded for setup, and in every new shell from then on:
 
-ShellTools expects the remote account to load `~/.bashrc` on login. It does not change the login shell, because remote clusters often manage shells centrally. If the detected login shell is not Bash, the setup prints a warning. In that case, you will need to either source `~/.bashrc` manually after login or configure the remote account according to the system's shell policy.
+```bash
+./setup.sh <pbs|slurm> --load-module <module>
+```
+
+To swap it for another version, or to stop loading it:
+
+```bash
+./setup.sh <pbs|slurm> --unload-module <module> --load-module <other-module>
+./setup.sh <pbs|slurm> --unload-module <module>
+```
+
+The list is kept in `~/.shell_local`; `./setup.sh --list-modules` shows it. Batch jobs should load their own modules in the job script.
+
+### Checking a cluster
+
+This shows how the cluster differs from its profile, without changing anything:
+
+```bash
+cd submodules/SystemConfigs
+uv run --no-dev system-configs check
+```
 
 ---
 
@@ -123,11 +72,10 @@ ShellTools expects the remote account to load `~/.bashrc` on login. It does not 
 
 ```text
 ShellTools/
-├── dotfiles/     # SystemConfigs submodule
-├── git_helpers/  # GitHelpers submodule
-├── shell/        # ShellTools glue
-├── setup.sh      # entry point
-└── README.md     # this file
+└── submodules/
+    ├── DevTools/  # tools for the terminal; setup installs the ones that suit a cluster
+    ├── GitHelpers/  # git workflows as single commands
+    └── SystemConfigs/  # configs, and a profile for each scheduler
 ```
 
 ---
