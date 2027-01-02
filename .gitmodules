@@ -1,12 +1,9 @@
 [submodule "submodules/SystemConfigs"]
 	path = submodules/SystemConfigs
 	url = ../SystemConfigs.git
-	branch = main
 [submodule "submodules/GitHelpers"]
 	path = submodules/GitHelpers
 	url = ../GitHelpers.git
-	branch = main
 [submodule "submodules/DevTools"]
 	path = submodules/DevTools
 	url = ../DevTools.git
-	branch = main
