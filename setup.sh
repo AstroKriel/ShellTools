@@ -7,17 +7,12 @@ set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 SYSTEM_CONFIGS_DIR="$SCRIPT_DIR/submodules/SystemConfigs"
+DEV_TOOLS_DIR="$SCRIPT_DIR/submodules/DevTools"
 LOCAL_SHELL_FILE="$HOME/.shell_local"
 
-## the tools worth having on a cluster; `PythonHelpers` and `FFmpegHelpers` are left out for their size, over 100 MB each.
-TOOL_DIRS=(
-    "$SCRIPT_DIR/submodules/GitHelpers"
-    "$SCRIPT_DIR/submodules/DevTools/built-in/FileHelpers"
-    "$SCRIPT_DIR/submodules/DevTools/built-in/ProgramInsight"
-    "$SCRIPT_DIR/submodules/DevTools/built-in/QuokkaHelpers"
-    "$SCRIPT_DIR/submodules/DevTools/built-in/TmuxHelpers"
-    "$SCRIPT_DIR/submodules/DevTools/built-in/VimHelpers"
-)
+## the tools of DevTools worth having on a cluster; `PythonHelpers` and `FFmpegHelpers` are left out for their size,
+## over 100 MB each.
+TOOLS=(GitHelpers FileHelpers ProgramInsight QuokkaHelpers TmuxHelpers VimHelpers)
 
 ## ShellTools only owns the lines between these markers in `~/.shell_local`.
 MODULE_START_STRING="## ShellTools modules start"
@@ -116,15 +111,6 @@ apply_requested_modules() {
     done
     for module_name in "${MODULES_TO_ADD[@]}"; do
         module load "$module_name"
-    done
-}
-
-install_tools() {
-    local tool_dir
-    for tool_dir in "${TOOL_DIRS[@]}"; do
-        echo "installing $(basename "$tool_dir")"
-        ## `--reinstall`: the version of a tool does not change with every edit, so `uv` would keep the old build.
-        uv tool install --quiet --reinstall "$tool_dir"
     done
 }
 
@@ -245,7 +231,7 @@ check_scheduler_is_available
     uv run --no-dev system-configs apply --links-only
 )
 
-install_tools
+"$DEV_TOOLS_DIR/install.sh" "${TOOLS[@]}"
 
 write_module_block
 
