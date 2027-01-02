@@ -253,7 +253,7 @@ check_scheduler_is_available
     uv run --no-dev system-configs apply --links-only
 )
 
-"$DEV_TOOLS_DIR/install.sh" "${TOOLS[@]}"
+"$DEV_TOOLS_DIR/install.sh" --as-snapshot "${TOOLS[@]}"
 
 write_module_block
 
